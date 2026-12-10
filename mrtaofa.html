@@ -48,9 +48,11 @@
 
   .seq-card{ background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px 14px; }
   .seq-title{ font-size:14px; font-weight:700; margin-bottom:10px; }
-  .seq{ display:flex; flex-wrap:wrap; gap:8px; }
+  .seq{ display:flex; flex-wrap:wrap; gap:8px; margin:2px 0 10px; }
   .seq-item{ display:inline-flex; align-items:center; gap:6px; font-size:13px;
     background:var(--bg); border-radius:10px; padding:6px 10px; }
+  .seq-item.is-today{ background:var(--today); border:1px solid var(--today-line);
+    font-weight:700; color:#b26a00; }
   .seq-note{ margin-top:12px; font-size:12px; color:var(--sub); }
   .seq-note b{ color:var(--text); }
 
@@ -70,9 +72,9 @@
 <div class="wrap">
 
   <header class="hero">
-    <h1>🗺️ 秘境轮转 · 三周览</h1>
+    <h1>🗺️ 秘境轮转 · 二周览</h1>
     <div class="meta">
-      <span>📅 系统今日：<b id="todayText">—</b></span>
+      <span>📅 系统今日：<b id="todayText">—</b> <b id="clock">—</b></span>
       <span>⚙️ 基准：<b id="baseText">—</b></span>
       <span>📆 周始 · 周日 ➔ 周六</span>
     </div>
@@ -81,8 +83,6 @@
   <div id="weeks"></div>
 
   <section class="seq-card">
-    <div class="seq-title">⚡ 轮换序列</div>
-    <div class="seq" id="seq"></div>
     <div class="seq-note">
       🧩 周期长度：<b id="cycleLen">8</b> 天　📌 基准日：<b id="baseText2">—</b>（秋日）→ 索引自动适配
     </div>
@@ -92,7 +92,7 @@
 </div>
 
 <script>
-  // ===== 可配置：副本轮换序列 =====
+  // ===== 可配置：副本轮换序列（基准日 2026-12-06 为秋日）=====
   const CYCLE = ['秋日','黄沙','沼泽','高地','诡林','黑珍珠','海岛','山脚'];
   // 基准日：该日对应序列第 0 个副本（秋日）
   const BASE_DATE = new Date(2026, 11, 6); // 2026-12-06（月份从 0 计）
@@ -134,18 +134,18 @@
   document.getElementById('baseText2').textContent = fmt(BASE_DATE);
   document.getElementById('cycleLen').textContent = CYCLE.length;
 
-  // 序列展示
-  const seqEl = document.getElementById('seq');
-  CYCLE.forEach((name, i) => {
-    const s = document.createElement('span');
-    s.className = 'seq-item';
-    s.innerHTML = `<span class="dot" style="background:${COLORS[i]}"></span><span>${name}</span>`;
-    seqEl.appendChild(s);
-  });
+  // 实时时钟：时:分:秒，每秒刷新
+  const clockEl = document.getElementById('clock');
+  const pad = v => String(v).padStart(2, '0');
+  function updateClock(){
+    const n = new Date();
+    clockEl.textContent = `${pad(n.getHours())}:${pad(n.getMinutes())}:${pad(n.getSeconds())}`;
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
 
-  // 生成三周卡片
+  // 生成两周卡片（本周 + 下周，已删除上周）
   const weeks = [
-    { label: '📆 上周', offset: -7 },
     { label: '🌟 本周', offset: 0 },
     { label: '⏩ 下周', offset: 7 },
   ];
@@ -181,6 +181,7 @@
         <span class="week-title">${w.label}</span>
         <span class="week-range">周始 ${fmt(sun)}</span>
       </div>
+      ${w.offset===0 ? '<div class="seq" id="seq"></div>' : ''}
       <div class="table-box">
         <table>
           <colgroup><col class="c-date"><col class="c-week"><col class="c-dun"></colgroup>
@@ -189,6 +190,17 @@
         </table>
       </div>`;
     container.appendChild(card);
+  });
+
+  // 序列展示（今日副本高亮），放在本周卡片周始下方
+  const seqEl = document.getElementById('seq');
+  const todayIdx = dungeonOf(today).idx;
+  CYCLE.forEach((name, i) => {
+    const s = document.createElement('span');
+    const isToday = i === todayIdx;
+    s.className = 'seq-item' + (isToday ? ' is-today' : '');
+    s.innerHTML = `<span class="dot" style="background:${COLORS[i]}"></span><span>${name}</span>`;
+    seqEl.appendChild(s);
   });
 </script>
 </body>
