@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>副本轮换 · 三周日历 · 周日始</title>
+<title>每日讨伐 · 双周日历 · 周日始</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   :root{
@@ -26,8 +26,9 @@
   .meta{ display:flex; flex-wrap:wrap; gap:6px 14px; font-size:13px; color:var(--sub); }
   .meta b{ color:var(--text); font-weight:600; }
 
+  #weeks{ display:grid; grid-template-columns:1fr; gap:16px; }
   .week-card{ background:var(--card); border:1px solid var(--line); border-radius:16px;
-    padding:14px 14px 10px; margin-bottom:16px; box-shadow:0 1px 3px rgba(0,0,0,.05); }
+    padding:14px 14px 10px; box-shadow:0 1px 3px rgba(0,0,0,.05); }
   .week-head{ display:flex; align-items:baseline; gap:8px; margin-bottom:10px; }
   .week-title{ font-size:16px; font-weight:700; }
   .week-range{ font-size:12px; color:var(--sub); }
@@ -66,13 +67,16 @@
     .dot{ width:7px; height:7px; }
     tr.today .dungeon::after{ margin-left:0; }
   }
+  @media (min-width:640px){
+    #weeks{ grid-template-columns:1fr 1fr; }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
 
   <header class="hero">
-    <h1>🗺️ 秘境轮转 · 二周览</h1>
+    <h1>🌈 每日讨伐 · 双周览</h1>
     <div class="meta">
       <span>📅 系统今日：<b id="todayText">—</b> <b id="clock">—</b></span>
       <span>⚙️ 基准：<b id="baseText">—</b></span>
@@ -93,12 +97,13 @@
 
 <script>
   // ===== 可配置：副本轮换序列（基准日 2026-12-06 为秋日）=====
-  const CYCLE = ['秋日','黄沙','沼泽','高地','诡林','黑珍珠','海岛','山脚'];
+  const CYCLE = ['秋日秘境','黄沙戈壁','黑泥沼','高地工厂','迷境诡林','黑珍珠城堡','海岛暗礁','山脚据点'];
   // 基准日：该日对应序列第 0 个副本（秋日）
   const BASE_DATE = new Date(2026, 11, 6); // 2026-12-06（月份从 0 计）
 
   // 每个副本的色点
-  const COLORS = ['#e8a33d','#c98a4b','#6fb06b','#7d8cff','#4b6b57','#3fa7a0','#5aa7e8','#9b8bd4'];
+  const EMOJI = ['🍀','❄️','🔥','🤣','🌲','🥶','🍏','⚡'];
+
 
   const WEEK_CN = ['周日','周一','周二','周三','周四','周五','周六'];
 
